@@ -1,3 +1,11 @@
 spring:
   application:
     name: AuthServer
+
+server:
+  servlet:
+    context-path: /api
+
+springdoc:
+  swagger-ui:
+    use-root-path: true
