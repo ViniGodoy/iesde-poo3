@@ -6,10 +6,19 @@ spring:
     username: sa
     password: sa
   jpa:
-    show-sql: true
+    show-sql: false
   h2:
     console:
       enabled: true
+  web:
+    error:
+      whitelabel:
+        enabled: false
+      include-exception: true
+      include-path: always
+      include-message: always
+      include-stacktrace: always
+      include-binding-errors: always
 
 server:
   servlet:
@@ -19,4 +28,17 @@ springdoc:
   swagger-ui:
     use-root-path: true
 
-    
+logging:
+  pattern:
+    console: "%d{HH:mm:ss.SSS} [%-5level] - %msg [%logger{36}]%n"
+  file:
+    name: logs/registro.log
+  logback:
+    rollingpolicy:
+      max-file-size: 10MB
+      max-history: 7
+      file-name-pattern: logs/registro-%i-%d{yyyy-MM-dd}.log
+  level:
+    root: INFO
+    web: DEBUG
+    com.poo3.authserver.usuarios: TRACE

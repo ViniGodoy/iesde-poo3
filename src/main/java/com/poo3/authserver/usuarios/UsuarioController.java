@@ -1,8 +1,14 @@
 package com.poo3.authserver.usuarios;
 
+import com.poo3.authserver.usuarios.requests.UsuarioRequest;
+import com.poo3.authserver.usuarios.responses.UsuarioResponse;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -11,24 +17,24 @@ import java.util.Optional;
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/usuarios")
+@Validated
 public class UsuarioController {
     private final UsuarioService service;
 
     @PostMapping()
-    public ResponseEntity<Usuario> inserir(
-        @RequestBody Usuario usuario
+    public ResponseEntity<UsuarioResponse> inserir(
+        @Valid @RequestBody UsuarioRequest usuario
     ) {
-        return service.inserir(usuario)
-            .map(u -> ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(u)
-            ).orElse(ResponseEntity.badRequest().build());
+        final var inserido = service.inserir(usuario.toUsuario());
+        return ResponseEntity
+            .status(HttpStatus.CREATED)
+            .body(new UsuarioResponse(inserido));
     }
 
     @GetMapping()
-    public ResponseEntity<List<Usuario>> listar(
-        @RequestParam Optional<String> campo,
-        @RequestParam Optional<String> direcao
+    public ResponseEntity<List<UsuarioResponse>> listar(
+        @Pattern(regexp = "id|nome") @RequestParam Optional<String> campo,
+        @Pattern(regexp = "asc|desc") @RequestParam Optional<String> direcao
     ) {
         //Ajusta os parâmetros
         final var campoStr = campo.map(String::toLowerCase).orElse("nome");
@@ -40,21 +46,26 @@ public class UsuarioController {
         }
         //Converte direções inválidas para ascendente
         final var asc = !dirStr.equals("desc");
-        return ResponseEntity.ok(service.listar(campoStr, asc));
+        final var usuarios = service
+            .listar(campoStr, asc).stream()
+            .map(UsuarioResponse::new)
+            .toList();
+        return ResponseEntity.ok(usuarios);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Usuario> buscarPorId(
-        @PathVariable Long id
+    public ResponseEntity<UsuarioResponse> buscarPorId(
+        @Positive @PathVariable Long id
     ) {
         return service.buscarPorId(id)
+            .map(UsuarioResponse::new)
             .map(ResponseEntity::ok)
             .orElse(ResponseEntity.notFound().build());
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> excluirPorId(
-        @PathVariable Long id
+        @Positive @PathVariable Long id
     ) {
         return service.excluirPorId(id) ?
             ResponseEntity.ok().build() :
@@ -66,17 +77,18 @@ public class UsuarioController {
         @PathVariable Long id,
         @PathVariable String papel
     ) {
-        return service.atribuirPapel(id, papel)
-            .map(r -> r ?
-                ResponseEntity.ok() : ResponseEntity.noContent()
-            ).orElse(ResponseEntity.notFound())
-            .build();
+        return service.atribuirPapel(id, papel) ?
+            ResponseEntity.ok().build() :
+            ResponseEntity.noContent().build();
     }
 
     @GetMapping("/papeis/{papel}")
-    public List<Usuario> listarPorPapel(
+    public List<UsuarioResponse> listarPorPapel(
         @PathVariable String papel
     ) {
-        return service.buscarPorPapel(papel);
+        return service
+            .buscarPorPapel(papel).stream()
+            .map(UsuarioResponse::new)
+            .toList();
     }
 }

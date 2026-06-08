@@ -5,11 +5,14 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface UsuarioRepository
     extends JpaRepository<Usuario, Long> {
     boolean existsByEmail(String email);
+
+    Optional<Usuario> findByEmail(String email);
 
     @Query(
         """

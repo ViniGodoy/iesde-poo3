@@ -1,5 +1,8 @@
 package com.poo3.authserver.papeis;
 
+import com.poo3.authserver.papeis.requests.PapelRequest;
+import com.poo3.authserver.papeis.responses.PapelResponse;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -19,22 +22,22 @@ public class PapelController {
     }
 
     @GetMapping("/{nome}")
-    ResponseEntity<Papel> buscarPorNome(
+    ResponseEntity<PapelResponse> buscarPorNome(
         @PathVariable String nome
     ) {
         return service.buscarPorNome(nome)
+            .map(PapelResponse::new)
             .map(ResponseEntity::ok)
             .orElse(ResponseEntity.notFound().build());
     }
 
     @PostMapping
-    ResponseEntity<Papel> inserir(
-        @RequestBody Papel papel
+    ResponseEntity<PapelResponse> inserir(
+        @Valid @RequestBody PapelRequest papel
     ) {
-        return service.inserir(papel)
-            .map(p -> ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(p)
-            ).orElse(ResponseEntity.badRequest().build());
+        final var inserido = service.inserir(papel.toPapel());
+        return ResponseEntity
+            .status(HttpStatus.CREATED)
+            .body(new PapelResponse(inserido));
     }
 }

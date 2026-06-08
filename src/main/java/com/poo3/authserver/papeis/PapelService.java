@@ -1,5 +1,6 @@
 package com.poo3.authserver.papeis;
 
+import com.poo3.authserver.erros.ConflictException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -19,11 +20,11 @@ public class PapelService {
         return repo.findByNome(nome.toUpperCase());
     }
 
-    public Optional<Papel> inserir(Papel papel) {
+    public Papel inserir(Papel papel) {
         papel.setNome(papel.getNome());
         if (repo.findByNome(papel.getNome()).isPresent()) {
-            return Optional.empty();
+            throw new ConflictException("Papel %s já existe".formatted(papel.getNome()));
         }
-        return Optional.of(repo.save(papel));
+        return repo.save(papel);
     }
 }
