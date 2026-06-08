@@ -2,7 +2,11 @@ package com.poo3.authserver.usuarios;
 
 import com.poo3.authserver.erros.ConflictException;
 import com.poo3.authserver.erros.NotFoundException;
+import com.poo3.authserver.erros.UnauthorizedException;
 import com.poo3.authserver.papeis.PapelRepository;
+import com.poo3.authserver.security.Jwt;
+import com.poo3.authserver.usuarios.responses.LoginResponse;
+import com.poo3.authserver.usuarios.responses.UsuarioResponse;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -18,6 +22,7 @@ import java.util.Optional;
 public class UsuarioService {
     private final UsuarioRepository repo;
     private final PapelRepository papelRepo;
+    private final Jwt jwt;
 
     public Usuario inserir(Usuario usuario) {
         if (repo.existsByEmail(usuario.getEmail())) {
@@ -80,4 +85,20 @@ public class UsuarioService {
     public List<Usuario> buscarPorPapel(String nome) {
         return repo.buscarPorPapel(nome);
     }
+
+    public LoginResponse login(String email, String senha) {
+        final var usuario = repo.findByEmail(email).orElseThrow(
+            () -> new UnauthorizedException("E-mail inválido!")
+        );
+
+        if (!usuario.getSenha().equals(senha))
+            throw new UnauthorizedException("Senha inválida!");
+
+        log.info("Usuário {} fez o login", usuario.getId());
+        return new LoginResponse(
+            jwt.createToken(usuario),
+            new UsuarioResponse(usuario)
+        );
+    }
+
 }
