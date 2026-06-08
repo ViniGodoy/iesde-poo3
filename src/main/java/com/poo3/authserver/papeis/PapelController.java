@@ -2,10 +2,12 @@ package com.poo3.authserver.papeis;
 
 import com.poo3.authserver.papeis.requests.PapelRequest;
 import com.poo3.authserver.papeis.responses.PapelResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -13,10 +15,13 @@ import java.util.List;
 @RestController
 @RequestMapping("/papeis")
 @RequiredArgsConstructor
+@SecurityRequirement(name = "jwt")
+@PreAuthorize("hasRole('ADMIN')")
 public class PapelController {
     private final PapelService service;
 
     @GetMapping
+    @PreAuthorize("isAuthenticated()")
     List<Papel> listar() {
         return service.listar();
     }

@@ -1,3 +1,4 @@
+#file: noinspection YAMLSchemaValidation
 spring:
   application:
     name: authserver
